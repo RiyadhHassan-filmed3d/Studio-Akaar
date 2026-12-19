@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   try { list = await getProjects(); } catch (e) { console.error('Sitemap project fetch error:', e); }
   try { blogs = await getBlogs(); } catch (e) { console.error('Sitemap blog fetch error:', e); }
 
-  const pages = ['/', '/projects', '/team', '/youtube', '/blog', '/about', '/contact'];
+  const pages = ['/', '/projects', '/global', '/team', '/youtube', '/blog', '/about', '/contact'];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
