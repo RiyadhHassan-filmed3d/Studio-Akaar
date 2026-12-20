@@ -293,8 +293,30 @@ function buildWork(rows) {
   return finishSlugs(list);
 }
 
+const LOCAL_PROJECTS = [
+  {
+    title: 'Mr. Ahsan Habib Residence',
+    category: 'Residential Building',
+    loc: 'Gollamari, Khulna',
+    size: '3,154 sq ft Duplex',
+    desc: 'A 360-degree duplex interior architecture solution spanning 3,154 sq ft across two floors on Dargah Main Road, Gollamari, Khulna. Centered around a double-height living and dining atrium with a curved timber-and-glass staircase, open marble kitchen island, mezzanine family lounge, and warm minimalist bedrooms.',
+    featured: true,
+    base: 'mr-ahsan-habib-residence',
+    images: [
+      '/images/gallery/mr-ahsan-habib-residence-001.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-002.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-003.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-004.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-005.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-006.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-007.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-008.jpg'
+    ]
+  }
+];
+
 function buildWorkSheet(rows) {
-  const list = rows.filter((r) => r.title && !isHidden(r)).sort(byOrder).map((r) => {
+  const sheetList = rows.filter((r) => r.title && !isHidden(r)).sort(byOrder).map((r) => {
     const files = (r.photos || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
     return {
       title: r.title,
@@ -307,6 +329,8 @@ function buildWorkSheet(rows) {
       images: files.map((f) => (/^(https?:)?\/\//.test(f) || f[0] === '/') ? f : '/images/gallery/' + f)
     };
   }).filter((p) => p.images.length);
+  const seen = new Set(sheetList.map((p) => p.base));
+  const list = [...LOCAL_PROJECTS.filter((p) => !seen.has(p.base)).map((p) => Object.assign({}, p)), ...sheetList];
   list.forEach((p, i) => { p.num = String(i + 1).padStart(2, '0'); });
   return finishSlugs(list);
 }

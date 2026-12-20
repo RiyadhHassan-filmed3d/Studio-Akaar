@@ -11,6 +11,27 @@ const abs = u => /^https?:/.test(u) ? u : SITE + u;
 
 function parseCSV(t){const rows=[];let f='',r=[],q=false;for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];if(q){if(c==='"'&&n==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else{if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\r'){}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else f+=c}}if(f.length||r.length){r.push(f);rows.push(r)}return rows}
 
+const LOCAL_PROJECTS = [
+  {
+    title: 'Mr. Ahsan Habib Residence',
+    category: 'Residential Building',
+    loc: 'Gollamari, Khulna',
+    size: '3,154 sq ft Duplex',
+    desc: 'A 360-degree duplex interior architecture solution spanning 3,154 sq ft across two floors on Dargah Main Road, Gollamari, Khulna. Centered around a double-height living and dining atrium with a curved timber-and-glass staircase, open marble kitchen island, mezzanine family lounge, and warm minimalist bedrooms.',
+    base: 'mr-ahsan-habib-residence',
+    images: [
+      '/images/gallery/mr-ahsan-habib-residence-001.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-002.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-003.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-004.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-005.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-006.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-007.jpg',
+      '/images/gallery/mr-ahsan-habib-residence-008.jpg'
+    ]
+  }
+];
+
 // Same rules as site.js, so the web addresses always match the ones the site uses.
 function buildProjects(csvText){
   const rows = parseCSV(csvText);
@@ -18,11 +39,13 @@ function buildProjects(csvText){
   const recs = rows.slice(1).filter(r => r.some(c => c.trim())).map(r => Object.fromEntries(h.map((k,i) => [k,(r[i]||'').trim()])));
   const isHidden = r => /^(no|n|false|hide|hidden|draft)$/i.test((r.show||'').trim());
   const byOrder = (a,b) => (parseFloat(a.order)||1e9) - (parseFloat(b.order)||1e9);
-  const list = recs.filter(r => r.title && !isHidden(r)).sort(byOrder).map(r => {
+  const sheetList = recs.filter(r => r.title && !isHidden(r)).sort(byOrder).map(r => {
     const files = (r.photos||'').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
     return { title:r.title, category:r.category||'Uncategorized', loc:r.location||'', size:r.size||'', desc:r.description||'',
       base:slugify(r.title), images:files.map(f => (/^(https?:)?\/\//.test(f)||f[0]==='/') ? f : '/images/gallery/'+f) };
   }).filter(p => p.images.length);
+  const seen = new Set(sheetList.map(p => p.base));
+  const list = [...LOCAL_PROJECTS.filter(p => !seen.has(p.base)).map(p => Object.assign({}, p)), ...sheetList];
   list.forEach((p,i) => p.num = String(i+1).padStart(2,'0'));
   const counts = {}, used = {};
   list.forEach(p => counts[p.base] = (counts[p.base]||0)+1);
