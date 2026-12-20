@@ -72,7 +72,7 @@ function layout({ title, desc, path, image, ld, body, robots, ogType }){
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonical" href="${url}">
-<link rel="icon" type="image/png" href="/images/logo.png">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <meta property="og:type" content="${ogType || 'website'}">
 <meta property="og:site_name" content="Studio Akaar">
 <meta property="og:title" content="${esc(title)}">

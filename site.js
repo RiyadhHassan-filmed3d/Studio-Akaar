@@ -109,6 +109,15 @@ const PAGES = [
     }
   };
 
+  // Dark Mode (auto-matches OS via CSS, with manual override saved in localStorage)
+  const root = document.documentElement;
+  const mqDark = matchMedia('(prefers-color-scheme: dark)');
+  const savedTheme = (() => { try { return localStorage.getItem('sa_theme'); } catch (e) { return null; } })();
+  if (savedTheme === 'dark' || savedTheme === 'light') root.dataset.theme = savedTheme;
+  const isDarkNow = () => root.dataset.theme ? root.dataset.theme === 'dark' : mqDark.matches;
+  const sunSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+  const moonSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
   // Fixed navigation bar + mobile drawer
   const path = location.pathname.replace(/\/$/, '').replace(/(index)?\.html$/, '') || '/';
   const nav = document.getElementById('nav');
@@ -124,9 +133,37 @@ const PAGES = [
       </a>
       <nav class="navLinks" aria-label="Primary navigation">${desktopLinks}</nav>
       <div class="navRight">
+        <div id="google_translate_element" class="langWrap" aria-label="Translate page"></div>
+        <button id="themeBtn" class="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">${isDarkNow() ? sunSvg : moonSvg}</button>
         <a href="${SA.cfg.booking_link}" target="_blank" rel="noopener" class="navCta">Book a Call ↗</a>
         <button id="mb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
       </div>`;
+
+    const tb = document.getElementById('themeBtn');
+    const syncIcon = () => { if (tb) tb.innerHTML = isDarkNow() ? sunSvg : moonSvg; };
+    if (tb) {
+      tb.onclick = () => {
+        const next = isDarkNow() ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('sa_theme', next); } catch (e) {}
+        syncIcon();
+      };
+    }
+    if (mqDark.addEventListener) mqDark.addEventListener('change', () => { if (!root.dataset.theme) syncIcon(); });
+
+    // Load Google Translate widget cleanly (100+ languages)
+    window.googleTranslateElementInit = function () {
+      if (window.google && google.translate && document.getElementById('google_translate_element')) {
+        new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+      }
+    };
+    if (!document.getElementById('sa-gtrans')) {
+      const gt = document.createElement('script');
+      gt.id = 'sa-gtrans';
+      gt.async = true;
+      gt.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      document.head.appendChild(gt);
+    }
   }
 
   const dr = document.createElement('nav');

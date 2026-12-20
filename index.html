@@ -7,7 +7,7 @@
 <title>Studio Akaar — Architectural Design, 2D Floorplans &amp; 3D Visualization Studio | Dhaka</title>
 <meta name="description" content="Architectural design studio in Dhaka, Bangladesh specializing in 2D floorplans, 3D modeling, photorealistic renders, walkthrough videos, interior &amp; landscape design for local and global clients.">
 <link rel="canonical" href="https://www.thestudioakaar.com/">
-<link rel="icon" type="image/png" href="/images/logo.png">
+<link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Studio Akaar — Architectural Design, 2D Floorplans &amp; 3D Visualization Studio | Dhaka">
 <meta property="og:description" content="2D floorplans, 3D modeling, photorealistic renders, walkthrough videos &amp; interior design in Dhaka, plus remote architectural visualization for USA, UK &amp; Australia.">
@@ -30,7 +30,7 @@
 
 <!-- HERO -->
 <section class="hero" id="top">
-  <img class="on" src="/images/img-002.jpg" alt="Contemporary residential architecture project by Studio Akaar" fetchpriority="high">
+  <img class="on" src="/images/global/hero-villa.jpg" alt="Contemporary architectural residence visualization by Studio Akaar" fetchpriority="high">
   <div class="heroOverlay"></div>
   <div class="heroText">
     <p class="eyebrow" data-s="hero_eyebrow">Architectural Design · 2D Floorplans · 3D Renders &amp; Walkthroughs</p>
@@ -38,7 +38,8 @@
     <p class="lead" data-s="hero_lead">Architectural solutions shaped by functional clarity, systematic thinking and a respect for how people experience space — from Dhaka to international partners across the USA, UK &amp; Australia.</p>
     <div class="heroBtns">
       <a class="btn light" href="/projects">Explore Portfolio →</a>
-      <a class="btn" style="background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.35)" href="/global">USA / UK / AUS Remote Services ↗</a>
+      <a class="btn ghost" href="/contact">Get a Project Quote →</a>
+      <a class="btn ghost" href="/global">Global Remote Services ↗</a>
     </div>
   </div>
   <div class="heroCount" id="heroCount" style="visibility:hidden">
@@ -131,7 +132,7 @@
 <script>
 function heroSlides(work){
   const hero=document.getElementById('top'),base=hero.querySelector(':scope>img'),cap=hero.querySelector('.heroMeta span:last-child'),ov=hero.querySelector('.heroOverlay');
-  const picks=work.slice(-5).reverse();
+  const picks=work.slice(0,5);
   if(!base||!cap||!picks.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   base.classList.add('hs','on');
   const S=[{el:base,t:'Studio Akaar',h:'/'}];
@@ -148,7 +149,7 @@ function heroSlides(work){
 loadProjects().then(work=>{
   heroSlides(work);
   const ALBUM_SIZE=6, ALBUM_SECONDS=4.5;
-  const recent=work.slice(-ALBUM_SIZE).reverse();
+  const recent=work.slice(0,ALBUM_SIZE);
   if(recent.length){
     const a=document.getElementById('latest'),cap=a.querySelector('.latestCap'),dots=document.getElementById('latestDots'),
           nm=document.getElementById('latestName'),lb=document.getElementById('latestLabel');

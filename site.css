@@ -1538,3 +1538,256 @@ h1, h2, h3, h4 {
     display: none;
   }
 }
+
+/* ── THEME TOGGLE & GOOGLE TRANSLATE IN NAVBAR ── */
+.themeBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.themeBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.themeBtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.langWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.langWrap .goog-te-gadget {
+  font-size: 0 !important;
+  line-height: 1 !important;
+  color: transparent !important;
+}
+
+.langWrap .goog-te-gadget > span,
+.langWrap .goog-logo-link {
+  display: none !important;
+}
+
+.langWrap select.goog-te-combo {
+  height: 36px;
+  max-width: 118px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  margin: 0 !important;
+  transition: border-color 0.2s ease;
+}
+
+.langWrap select.goog-te-combo:hover,
+.langWrap select.goog-te-combo:focus {
+  border-color: var(--accent);
+}
+
+/* Hide Google Translate top banner bar */
+.goog-te-banner-frame,
+iframe.goog-te-banner-frame,
+.skiptranslate > iframe {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+@media (max-width: 680px) {
+  .langWrap select.goog-te-combo {
+    max-width: 88px;
+    padding: 0 6px;
+    font-size: 0.72rem;
+  }
+  #nav .navCta {
+    display: none;
+  }
+}
+
+/* ── HOMEPAGE HERO POLISH ── */
+.hero {
+  min-height: calc(100vh - 76px);
+  min-height: calc(100svh - 76px);
+}
+
+.heroOverlay {
+  background:
+    linear-gradient(90deg, rgba(14, 14, 13, 0.84) 0%, rgba(14, 14, 13, 0.48) 52%, rgba(14, 14, 13, 0.14) 100%),
+    linear-gradient(180deg, rgba(14, 14, 13, 0.18) 0%, rgba(14, 14, 13, 0.78) 100%);
+}
+
+.heroText {
+  padding: 56px var(--px) 92px;
+  max-width: 720px;
+}
+
+.heroText h1 {
+  font-size: clamp(3.1rem, 6.2vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.35);
+}
+
+.heroText .lead {
+  font-size: clamp(0.96rem, 1.25vw, 1.08rem);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.heroBtns .btn.ghost {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #fff;
+  backdrop-filter: blur(8px);
+}
+
+.heroBtns .btn.ghost:hover {
+  background: #fff;
+  color: #141413;
+  border-color: #fff;
+}
+
+/* ── DARK MODE (AUTO SYSTEM + MANUAL OVERRIDE) ── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111110;
+    --bg-soft: #1a1917;
+    --surface: #1d1c1a;
+    --ink: #f3efe8;
+    --muted: #a9a399;
+    --line: #2d2b27;
+    --accent: #d49b6a;
+    --accent-hover: #e3b184;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111110;
+  --bg-soft: #1a1917;
+  --surface: #1d1c1a;
+  --ink: #f3efe8;
+  --muted: #a9a399;
+  --line: #2d2b27;
+  --accent: #d49b6a;
+  --accent-hover: #e3b184;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #nav {
+    background: rgba(17, 17, 16, 0.88);
+  }
+  :root:not([data-theme="light"]) #nav .brand,
+  :root:not([data-theme="light"]) #nav .navLinks a:hover,
+  :root:not([data-theme="light"]) #nav .navLinks a.on,
+  :root:not([data-theme="light"]) .textLink,
+  :root:not([data-theme="light"]) .btn.outline {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+  :root:not([data-theme="light"]) #nav .brand img {
+    filter: none;
+  }
+  :root:not([data-theme="light"]) #nav .navCta,
+  :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost) {
+    background: var(--ink);
+    color: #141413;
+    border-color: var(--ink);
+  }
+  :root:not([data-theme="light"]) #nav .navCta:hover,
+  :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost):hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #141413;
+  }
+  :root:not([data-theme="light"]) #mb i {
+    background: var(--ink);
+  }
+  :root:not([data-theme="light"]) .globalBanner {
+    background: #1a1917;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  :root:not([data-theme="light"]) .mBox,
+  :root:not([data-theme="light"]) .card,
+  :root:not([data-theme="light"]) .gCard:not(.dark),
+  :root:not([data-theme="light"]) input,
+  :root:not([data-theme="light"]) textarea,
+  :root:not([data-theme="light"]) select {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+}
+
+:root[data-theme="dark"] #nav {
+  background: rgba(17, 17, 16, 0.88);
+}
+
+:root[data-theme="dark"] #nav .brand,
+:root[data-theme="dark"] #nav .navLinks a:hover,
+:root[data-theme="dark"] #nav .navLinks a.on,
+:root[data-theme="dark"] .textLink,
+:root[data-theme="dark"] .btn.outline {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+:root[data-theme="dark"] #nav .brand img {
+  filter: none;
+}
+
+:root[data-theme="dark"] #nav .navCta,
+:root[data-theme="dark"] .btn:not(.light):not(.outline):not(.ghost) {
+  background: var(--ink);
+  color: #141413;
+  border-color: var(--ink);
+}
+
+:root[data-theme="dark"] #nav .navCta:hover,
+:root[data-theme="dark"] .btn:not(.light):not(.outline):not(.ghost):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #141413;
+}
+
+:root[data-theme="dark"] #mb i {
+  background: var(--ink);
+}
+
+:root[data-theme="dark"] .globalBanner {
+  background: #1a1917;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] .mBox,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .gCard:not(.dark),
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
