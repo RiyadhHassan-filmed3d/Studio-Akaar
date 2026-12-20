@@ -1,6 +1,7 @@
 // Reads the "Blogs" and "Blog Photos" tabs of the website's Google Sheet and turns them into blog posts.
 // (Files starting with "_" are helpers, not web addresses.)
 const { esc } = require('./_shared');
+const LOCAL_BLOGS = require('./_local_blogs');
 const SHEET_ID = process.env.SHEET_ID || '1p307OWQyb3ZeqLAFO5JyU0qIZSKhW-MFIA97LlBORY8'; // keep identical to SHEET_ID in site.js
 
 const slugify = s => (s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’`]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -22,15 +23,39 @@ function when(s){
 }
 const imgUrl = f => !f ? '' : (/^(https?:)?\/\//.test(f) || f[0]==='/') ? f : '/images/blog/' + f;
 
+function formatLocalPost(r){
+  const date = when(r.publishDate);
+  const body = r.body || '';
+  return {
+    title: r.title,
+    slug: r.slug || slugify(r.title) || 'post',
+    category: r.category || 'Journal',
+    date,
+    summary: r.summary || '',
+    keywords: r.keywords || '',
+    cover: imgUrl(r.cover),
+    body,
+    photos: r.photos || {},
+    featured: !!r.featured,
+    dateText: date ? date.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Dhaka' }) : '',
+    mins: Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200))
+  };
+}
+
 async function getBlogs(){
-  const [rows, ph] = await Promise.all([tab('Blogs'), tab('Blog Photos').catch(() => [])]);
+  let rows = [], ph = [];
+  try {
+    [rows, ph] = await Promise.all([tab('Blogs'), tab('Blog Photos').catch(() => [])]);
+  } catch (e) {
+    console.error('Sheet blog fetch failed, using local blogs:', e.message);
+  }
   const photos = {};
   ph.forEach(r => {
     const k = (r['blog']||'').toLowerCase(), n = parseInt(r['photo no.'], 10);
     if (k && n && r['file name']) (photos[k] = photos[k] || {})[n] = { src: imgUrl(r['file name']), alt: r['alt text / caption'] || '' };
   });
   const now = Date.now(), used = {};
-  const posts = rows.filter(r => r.title).map(r => {
+  const sheetPosts = rows.filter(r => r.title).map(r => {
     const site = (r['site status']||'').toLowerCase(), st = (r.status||'').toLowerCase(), date = when(r['publish date']);
     // Live = the sheet's "Site status" column says LIVE/PUBLISHED (falls back to "Status") and the publish date has arrived
     const ok = site ? /^(live|published)/.test(site) : /^(publish|published|live|ready|approved|yes)$/.test(st);
@@ -43,8 +68,11 @@ async function getBlogs(){
       photos: photos[r.title.toLowerCase()] || {}, featured: /^(yes|y|true)$/i.test(r.featured||''),
       dateText: date ? date.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric', timeZone:'Asia/Dhaka' }) : '',
       mins: Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200)) };
-  }).filter(Boolean).sort((a,b) => (b.date||0) - (a.date||0));
-  posts.forEach(p => { const s = slugify(p.title) || 'post'; let f = s, i = 2; while (used[f]) f = s + '-' + i++; used[f] = 1; p.slug = f; });
+  }).filter(Boolean);
+  sheetPosts.forEach(p => { const s = slugify(p.title) || 'post'; let f = s, i = 2; while (used[f]) f = s + '-' + i++; used[f] = 1; p.slug = f; });
+
+  const localPosts = (LOCAL_BLOGS || []).map(formatLocalPost).filter(p => !used[p.slug] && (!p.date || p.date.getTime() <= now));
+  const posts = [...sheetPosts, ...localPosts].sort((a,b) => (b.date||0) - (a.date||0));
   return posts;
 }
 
