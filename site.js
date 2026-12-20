@@ -109,12 +109,12 @@ const PAGES = [
     }
   };
 
-  // Dark Mode (auto-matches OS via CSS, with manual override saved in localStorage)
+  // Theme: automatically matches device default; falls back to Dark if device theme cannot be determined
   const root = document.documentElement;
-  const mqDark = matchMedia('(prefers-color-scheme: dark)');
+  const mqLight = matchMedia('(prefers-color-scheme: light)');
   const savedTheme = (() => { try { return localStorage.getItem('sa_theme'); } catch (e) { return null; } })();
   if (savedTheme === 'dark' || savedTheme === 'light') root.dataset.theme = savedTheme;
-  const isDarkNow = () => root.dataset.theme ? root.dataset.theme === 'dark' : mqDark.matches;
+  const isDarkNow = () => root.dataset.theme ? root.dataset.theme === 'dark' : !mqLight.matches;
   const sunSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
   const moonSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
@@ -127,29 +127,17 @@ const PAGES = [
       return `<a href="${p[1]}" class="${cls}">${p[0]}</a>`;
     }).join('');
     nav.innerHTML = `
-      <a href="/" class="brand" aria-label="Studio Akaar">
-        <img src="/images/logo-light.png" alt="Studio Akaar">
-        <span>Studio Akaar</span>
+      <a href="/" class="brand" aria-label="The Studio Akaar">
+        <img src="/images/logo-light.png" alt="The Studio Akaar">
+        <span>The Studio Akaar</span>
       </a>
       <nav class="navLinks" aria-label="Primary navigation">${desktopLinks}</nav>
       <div class="navRight">
         <div id="google_translate_element" class="langWrap" aria-label="Translate page"></div>
-        <button id="themeBtn" class="themeBtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">${isDarkNow() ? sunSvg : moonSvg}</button>
+        <button id="themeBtn" class="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">${isDarkNow() ? sunSvg : moonSvg}</button>
         <a href="${SA.cfg.booking_link}" target="_blank" rel="noopener" class="navCta">Book a Call ↗</a>
         <button id="mb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
       </div>`;
-
-    const tb = document.getElementById('themeBtn');
-    const syncIcon = () => { if (tb) tb.innerHTML = isDarkNow() ? sunSvg : moonSvg; };
-    if (tb) {
-      tb.onclick = () => {
-        const next = isDarkNow() ? 'light' : 'dark';
-        root.dataset.theme = next;
-        try { localStorage.setItem('sa_theme', next); } catch (e) {}
-        syncIcon();
-      };
-    }
-    if (mqDark.addEventListener) mqDark.addEventListener('change', () => { if (!root.dataset.theme) syncIcon(); });
 
     // Load Google Translate widget cleanly (100+ languages)
     window.googleTranslateElementInit = function () {
@@ -169,23 +157,54 @@ const PAGES = [
   const dr = document.createElement('nav');
   dr.id = 'drawer';
   dr.innerHTML = PAGES.map((p) => `<a href="${p[1]}" class="${p[1] === path ? 'on' : ''}">${p[0]}</a>`).join('') +
-    `<div class="drawerTools"><span class="eyebrow" style="margin:0 0 8px">Language</span><div id="drawerLangSlot"></div></div>`;
+    `<div class="drawerTools">
+      <div class="drawerRow">
+        <span class="label">Appearance</span>
+        <div id="drawerThemeSlot"></div>
+      </div>
+      <div class="drawerRow">
+        <span class="label">Language</span>
+        <div id="drawerLangSlot"></div>
+      </div>
+    </div>`;
   document.body.appendChild(dr);
 
-  // Keep Google Translate in navbar on desktop, inside drawer on mobile (clean mobile top bar)
-  const placeLang = () => {
-    const el = document.getElementById('google_translate_element');
-    const slot = document.getElementById('drawerLangSlot');
-    const navRight = document.querySelector('#nav .navRight');
-    if (!el || !slot || !navRight) return;
-    if (window.innerWidth <= 860) {
-      if (el.parentElement !== slot) slot.appendChild(el);
-    } else {
-      if (el.parentElement !== navRight) navRight.insertBefore(el, navRight.firstChild);
-    }
+  const tb = document.getElementById('themeBtn');
+  const syncThemeBtn = () => {
+    if (!tb) return;
+    const dark = isDarkNow();
+    const inDrawer = window.innerWidth <= 860;
+    tb.innerHTML = inDrawer ? `${dark ? sunSvg : moonSvg}<span>${dark ? 'Light Mode' : 'Dark Mode'}</span>` : (dark ? sunSvg : moonSvg);
   };
-  placeLang();
-  addEventListener('resize', placeLang, { passive: true });
+  if (tb) {
+    tb.onclick = () => {
+      const next = isDarkNow() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('sa_theme', next); } catch (e) {}
+      syncThemeBtn();
+    };
+  }
+  if (mqLight.addEventListener) mqLight.addEventListener('change', () => { if (!root.dataset.theme) syncThemeBtn(); });
+
+  // Move Theme + Language controls into the navigation drawer on mobile for an ultra-clean top bar
+  const placeNavTools = () => {
+    const langEl = document.getElementById('google_translate_element');
+    const langSlot = document.getElementById('drawerLangSlot');
+    const themeSlot = document.getElementById('drawerThemeSlot');
+    const navRight = document.querySelector('#nav .navRight');
+    const cta = navRight && navRight.querySelector('.navCta');
+    if (!navRight) return;
+    if (window.innerWidth <= 860) {
+      if (langEl && langSlot && langEl.parentElement !== langSlot) langSlot.appendChild(langEl);
+      if (tb && themeSlot && tb.parentElement !== themeSlot) themeSlot.appendChild(tb);
+    } else {
+      if (langEl && langEl.parentElement !== navRight) navRight.insertBefore(langEl, cta || navRight.firstChild);
+      if (tb && tb.parentElement !== navRight) navRight.insertBefore(tb, cta || navRight.firstChild);
+    }
+    syncThemeBtn();
+  };
+  placeNavTools();
+  addEventListener('resize', placeNavTools, { passive: true });
 
   const mb = document.getElementById('mb');
   const toggle = (o) => {

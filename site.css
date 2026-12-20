@@ -1668,21 +1668,8 @@ body {
   border-color: #fff;
 }
 
-/* ── DARK MODE (AUTO SYSTEM + MANUAL OVERRIDE) ── */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #111110;
-    --bg-soft: #1a1917;
-    --surface: #1d1c1a;
-    --ink: #f3efe8;
-    --muted: #a9a399;
-    --line: #2d2b27;
-    --accent: #d49b6a;
-    --accent-hover: #e3b184;
-  }
-}
-
-:root[data-theme="dark"] {
+/* ── DARK-FIRST THEME (AUTO DEVICE DEFAULT, FALLS BACK TO DARK IF UNDETERMINED) ── */
+:root:not([data-theme="light"]) {
   --bg: #111110;
   --bg-soft: #1a1917;
   --surface: #1d1c1a;
@@ -1693,103 +1680,102 @@ body {
   --accent-hover: #e3b184;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #nav {
-    background: rgba(17, 17, 16, 0.88);
-  }
-  :root:not([data-theme="light"]) #nav .brand,
-  :root:not([data-theme="light"]) #nav .navLinks a:hover,
-  :root:not([data-theme="light"]) #nav .navLinks a.on,
-  :root:not([data-theme="light"]) .textLink,
-  :root:not([data-theme="light"]) .btn.outline {
-    color: var(--ink);
-    border-color: var(--ink);
-  }
-  :root:not([data-theme="light"]) #nav .brand img {
-    filter: none;
-  }
-  :root:not([data-theme="light"]) #nav .navCta,
-  :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost) {
-    background: var(--ink);
-    color: #141413;
-    border-color: var(--ink);
-  }
-  :root:not([data-theme="light"]) #nav .navCta:hover,
-  :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost):hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #141413;
-  }
-  :root:not([data-theme="light"]) #mb i {
-    background: var(--ink);
-  }
-  :root:not([data-theme="light"]) .globalBanner {
-    background: #1a1917;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-  :root:not([data-theme="light"]) .mBox,
-  :root:not([data-theme="light"]) .card,
-  :root:not([data-theme="light"]) .gCard:not(.dark),
-  :root:not([data-theme="light"]) input,
-  :root:not([data-theme="light"]) textarea,
-  :root:not([data-theme="light"]) select {
-    background: var(--surface);
-    color: var(--ink);
-    border-color: var(--line);
-  }
+:root:not([data-theme="light"]) #nav {
+  background: rgba(17, 17, 16, 0.9);
 }
 
-:root[data-theme="dark"] #nav {
-  background: rgba(17, 17, 16, 0.88);
-}
-
-:root[data-theme="dark"] #nav .brand,
-:root[data-theme="dark"] #nav .navLinks a:hover,
-:root[data-theme="dark"] #nav .navLinks a.on,
-:root[data-theme="dark"] .textLink,
-:root[data-theme="dark"] .btn.outline {
+:root:not([data-theme="light"]) #nav .brand,
+:root:not([data-theme="light"]) #nav .navLinks a:hover,
+:root:not([data-theme="light"]) #nav .navLinks a.on,
+:root:not([data-theme="light"]) .textLink,
+:root:not([data-theme="light"]) .btn.outline {
   color: var(--ink);
   border-color: var(--ink);
 }
 
-:root[data-theme="dark"] #nav .brand img {
+:root:not([data-theme="light"]) #nav .brand img {
   filter: none;
 }
 
-:root[data-theme="dark"] #nav .navCta,
-:root[data-theme="dark"] .btn:not(.light):not(.outline):not(.ghost) {
+:root:not([data-theme="light"]) #nav .navCta,
+:root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost) {
   background: var(--ink);
   color: #141413;
   border-color: var(--ink);
 }
 
-:root[data-theme="dark"] #nav .navCta:hover,
-:root[data-theme="dark"] .btn:not(.light):not(.outline):not(.ghost):hover {
+:root:not([data-theme="light"]) #nav .navCta:hover,
+:root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost):hover {
   background: var(--accent);
   border-color: var(--accent);
   color: #141413;
 }
 
-:root[data-theme="dark"] #mb i {
+:root:not([data-theme="light"]) #mb i {
   background: var(--ink);
 }
 
-:root[data-theme="dark"] .globalBanner {
+:root:not([data-theme="light"]) .globalBanner {
   background: #1a1917;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
-:root[data-theme="dark"] .mBox,
-:root[data-theme="dark"] .card,
-:root[data-theme="dark"] .gCard:not(.dark),
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] textarea,
-:root[data-theme="dark"] select {
+:root:not([data-theme="light"]) .mBox,
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .gCard:not(.dark),
+:root:not([data-theme="light"]) input,
+:root:not([data-theme="light"]) textarea,
+:root:not([data-theme="light"]) select {
   background: var(--surface);
   color: var(--ink);
   border-color: var(--line);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f8f6f2;
+    --bg-soft: #f0ece4;
+    --surface: #ffffff;
+    --ink: #1a1917;
+    --muted: #615e57;
+    --line: #e2dcd2;
+    --accent: #9a6b43;
+    --accent-hover: #7d5330;
+  }
+  :root:not([data-theme="dark"]) #nav {
+    background: rgba(248, 246, 242, 0.92);
+  }
+  :root:not([data-theme="dark"]) #nav .brand,
+  :root:not([data-theme="dark"]) #nav .navLinks a:hover,
+  :root:not([data-theme="dark"]) #nav .navLinks a.on,
+  :root:not([data-theme="dark"]) .textLink,
+  :root:not([data-theme="dark"]) .btn.outline {
+    color: var(--dark);
+    border-color: var(--dark);
+  }
+  :root:not([data-theme="dark"]) #nav .brand img {
+    filter: invert(1);
+  }
+  :root:not([data-theme="dark"]) #nav .navCta,
+  :root:not([data-theme="dark"]) .btn:not(.light):not(.outline):not(.ghost) {
+    background: var(--dark);
+    color: #fff;
+    border-color: var(--dark);
+  }
+  :root:not([data-theme="dark"]) #mb i {
+    background: var(--dark);
+  }
+  :root:not([data-theme="dark"]) .mBox,
+  :root:not([data-theme="dark"]) .card,
+  :root:not([data-theme="dark"]) .gCard:not(.dark),
+  :root:not([data-theme="dark"]) input,
+  :root:not([data-theme="dark"]) textarea,
+  :root:not([data-theme="dark"]) select {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
 }
 
 /* ── FOCUSED LANDING PAGE & MOBILE CLARITY ── */
@@ -1850,17 +1836,57 @@ body {
 }
 
 .drawerTools {
-  margin-top: 12px;
-  padding-top: 20px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drawerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawerRow .label {
+  margin: 0;
+}
+
+#drawerThemeSlot .themeBtn {
+  width: auto;
+  height: 36px;
+  padding: 0 14px;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .drawerTools select.goog-te-combo {
-  max-width: 100%;
-  width: 100%;
-  height: 42px;
-  padding: 0 14px;
-  font-size: 0.88rem;
+  max-width: 170px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+
+#nav .brand {
+  align-items: center;
+  gap: 10px;
+}
+
+#nav .brand img {
+  height: 24px;
+}
+
+#nav .brand span {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
 }
 
 @media (max-width: 980px) {
@@ -1871,21 +1897,32 @@ body {
 
 @media (max-width: 860px) {
   #nav {
-    height: 66px;
-    padding: 0 18px;
+    height: 60px;
+    padding: 0 16px;
+  }
+  #nav .brand img {
+    height: 20px;
   }
   #nav .brand span {
-    font-size: 0.8rem;
-    letter-spacing: 0.12em;
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
   }
   #nav .navCta {
     display: none;
   }
   #drawer {
-    top: 66px;
+    top: 60px;
+    padding: 16px 20px 28px;
+    gap: 0;
+  }
+  #drawer a {
+    font-family: var(--sans);
+    font-size: 0.98rem;
+    font-weight: 500;
+    padding: 13px 0;
   }
   .hero {
-    margin-top: 66px;
+    margin-top: 60px;
     min-height: 78svh;
   }
   .heroText {
