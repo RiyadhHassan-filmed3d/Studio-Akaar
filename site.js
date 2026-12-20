@@ -168,8 +168,24 @@ const PAGES = [
 
   const dr = document.createElement('nav');
   dr.id = 'drawer';
-  dr.innerHTML = PAGES.map((p) => `<a href="${p[1]}" class="${p[1] === path ? 'on' : ''}">${p[0]}</a>`).join('');
+  dr.innerHTML = PAGES.map((p) => `<a href="${p[1]}" class="${p[1] === path ? 'on' : ''}">${p[0]}</a>`).join('') +
+    `<div class="drawerTools"><span class="eyebrow" style="margin:0 0 8px">Language</span><div id="drawerLangSlot"></div></div>`;
   document.body.appendChild(dr);
+
+  // Keep Google Translate in navbar on desktop, inside drawer on mobile (clean mobile top bar)
+  const placeLang = () => {
+    const el = document.getElementById('google_translate_element');
+    const slot = document.getElementById('drawerLangSlot');
+    const navRight = document.querySelector('#nav .navRight');
+    if (!el || !slot || !navRight) return;
+    if (window.innerWidth <= 860) {
+      if (el.parentElement !== slot) slot.appendChild(el);
+    } else {
+      if (el.parentElement !== navRight) navRight.insertBefore(el, navRight.firstChild);
+    }
+  };
+  placeLang();
+  addEventListener('resize', placeLang, { passive: true });
 
   const mb = document.getElementById('mb');
   const toggle = (o) => {
