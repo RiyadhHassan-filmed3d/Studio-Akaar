@@ -32,12 +32,12 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
 
   if (!slug) {
-    const body = `<div class="pageHead"><p class="eyebrow">Blog</p><h1>Notes from the <span>studio.</span></h1><p class="copy">Articles from Studio Akaar on architecture, interior and landscape design in Dhaka, Bangladesh.</p></div>
+    const body = `<div class="pageHead"><p class="eyebrow">Blog</p><h1>Notes from the <span>studio.</span></h1><p class="copy">Architectural design guides, 2D house floorplans, 3D visualization breakdowns, and building design cost insights in Dhaka, Bangladesh by Studio Akaar.</p></div>
 <section style="padding-top:30px"><div class="hl blogList">${list.map(card).join('') || '<p class="copy">The first articles are on their way.</p>'}</div></section>`;
     const ld = jsonLd({ '@context': 'https://schema.org', '@type': 'Blog', name: 'Studio Akaar Blog', url: SITE + '/blog', publisher: { '@type': 'Organization', name: 'Studio Akaar', url: SITE },
       blogPost: list.slice(0, 20).map(p => ({ '@type': 'BlogPosting', headline: p.title, url: SITE + '/blog/' + p.slug })) });
     res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-    return res.end(layout({ title: 'Blog — Architecture & Interior Design Notes | Studio Akaar', desc: 'Articles from Studio Akaar on architecture, interior and landscape design in Dhaka, Bangladesh.', path: '/blog', image: (list[0] && list[0].cover) ? abs(list[0].cover) : LOGO, ld, body }));
+    return res.end(layout({ title: 'Blog — House Plans, 2D/3D Architectural Design & Guides | Studio Akaar', desc: 'Architectural design guides, 2D house floorplans, 3D visualization breakdowns, and design cost tips in Dhaka, Bangladesh by Studio Akaar.', path: '/blog', image: (list[0] && list[0].cover) ? abs(list[0].cover) : LOGO, ld, body }));
   }
 
   const p = list.find(x => x.slug === slug);
@@ -57,7 +57,9 @@ module.exports = async (req, res) => {
 ${p.cover ? `<div class="blogCover"><figure class="gi"><img src="${esc(p.cover)}" alt="${esc(p.title)}" fetchpriority="high"></figure></div>` : ''}
 <article class="post">${render(p.body, p.photos)}</article>
 <section class="greet">
- <div><p class="eyebrow">Planning a project?</p>
+ <div><p class="eyebrow">Planning a house or building?</p>
+ <p class="copy" style="margin:0 0 20px">Get a custom 2D floorplan, 3D model, photorealistic render, and walkthrough video tailored to your plot.</p>
+ <a class="textLink" href="https://wa.me/8801790568894?text=Hi%20Studio%20Akaar%2C%20I%20read%20your%20article%20and%20want%20to%20discuss%20my%20project." target="_blank" rel="noopener" style="margin:0 30px 0 0">WhatsApp for a Quote <span>→</span></a>
  <a class="textLink" href="/contact" style="margin:0 30px 0 0">Start a conversation <span>→</span></a>
  <a class="textLink" href="/blog" style="margin:0">All articles <span>→</span></a></div>
 </section>
@@ -69,9 +71,9 @@ ${more ? `<section><div class="secHead"><div><p class="eyebrow">Keep reading</p>
       { '@type': 'ListItem', position: 2, name: 'Blog', item: SITE + '/blog' },
       { '@type': 'ListItem', position: 3, name: p.title, item: url } ] },
     Object.assign({ '@type': 'BlogPosting', '@id': url + '#post', headline: p.title, description: p.summary, url, mainEntityOfPage: url, image: [img], articleSection: p.category,
-      author: { '@type': 'Organization', name: 'Studio Akaar', url: SITE }, publisher: { '@type': 'Organization', name: 'Studio Akaar', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/images/logo-light.png' } } },
-      p.date ? { datePublished: p.date.toISOString() } : {}, p.keywords ? { keywords: p.keywords } : {}) ] });
+      author: { '@type': 'Person', name: 'Riyadh Hassan', jobTitle: 'Architect', url: SITE + '/team' }, publisher: { '@type': 'Organization', name: 'Studio Akaar', url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/images/logo-light.png' } } },
+      p.date ? { datePublished: p.date.toISOString(), dateModified: p.date.toISOString() } : {}, p.keywords ? { keywords: p.keywords } : {}) ] });
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
   res.statusCode = 200;
-  res.end(layout({ title: `${p.title} | Studio Akaar`, desc: p.summary, path: '/blog/' + p.slug, image: img, ld, body }));
+  res.end(layout({ title: `${p.title} | Studio Akaar`, desc: p.summary, path: '/blog/' + p.slug, image: img, ld, body, ogType: 'article' }));
 };

@@ -21,10 +21,12 @@ module.exports = async (req, res) => {
   }
 
   const url = SITE + '/projects/' + p.slug;
-  const title = `${p.title} — ${p.category} in Dhaka | Studio Akaar`;
+  const place = p.loc || 'Dhaka, Bangladesh';
+  const sizePart = p.size ? ` (${p.size})` : '';
+  const title = `${p.title} — ${p.category}${sizePart} in ${place} | Studio Akaar`;
   const plain = p.desc.replace(/\s+/g, ' ').trim();
   const desc = plain ? (plain.length > 155 ? plain.slice(0, 152).replace(/\s+\S*$/, '') + '…' : plain)
-                     : `${p.title} — ${p.category.toLowerCase()} project by Studio Akaar, architects and interior designers in Dhaka, Bangladesh.`;
+                     : `${p.title} — ${p.size ? p.size + ' ' : ''}${p.category.toLowerCase()} architectural design, 2D floorplan & 3D visualization in ${place} by Studio Akaar.`;
   const imgs = p.images.map(abs);
   const meta = [p.loc, p.size].filter(Boolean).join(' · ');
 
@@ -47,7 +49,9 @@ module.exports = async (req, res) => {
 <div class="gal">${gallery}</div>
 <section class="greet" style="margin-top:var(--sy)">
   <div>
-    <p class="eyebrow">Planning something similar?</p>
+    <p class="eyebrow">Planning a similar project?</p>
+    <p class="copy" style="margin:0 0 20px">Need a custom 2D floorplan, 3D model, render, or walkthrough video for your plot? Send us your plot size for a quick quote.</p>
+    <a class="textLink" href="https://wa.me/8801790568894?text=Hi%20Studio%20Akaar%2C%20I%20saw%20${encodeURIComponent(p.title)}%20and%20want%20a%20quote%20for%20my%20plot." target="_blank" rel="noopener" style="margin:0 30px 0 0">WhatsApp for a Quote <span>→</span></a>
     <a class="textLink" href="/contact" style="margin:0 30px 0 0">Start a conversation <span>→</span></a>
     <a class="textLink" href="/projects" style="margin:0">Back to portfolio <span>→</span></a>
   </div>

@@ -1,6 +1,6 @@
 // Shared helpers for the server-rendered pages (project pages + sitemap).
 // Reads the same Google Sheet as the website, so editing the sheet updates these pages too.
-const SITE = 'https://thestudioakaar.com';
+const SITE = 'https://www.thestudioakaar.com';
 const SHEET_ID = process.env.SHEET_ID || '1p307OWQyb3ZeqLAFO5JyU0qIZSKhW-MFIA97LlBORY8'; // keep identical to SHEET_ID in site.js
 const CATEGORY_ORDER = ['Residential Building','Residential Interior','Commercial Interior','Institutional Design','Public Space Design','Landscape Design','Set Design'];
 
@@ -39,7 +39,7 @@ async function getProjects(){
 const jsonLd = o => '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g,'\\u003c') + '</script>';
 
 // Full page wrapper that matches the rest of the website (same CSS, menu, footer, tracking).
-function layout({ title, desc, path, image, ld, body, robots }){
+function layout({ title, desc, path, image, ld, body, robots, ogType }){
   const url = SITE + path;
   return `<!doctype html>
 <html lang="en">
@@ -50,7 +50,7 @@ function layout({ title, desc, path, image, ld, body, robots }){
 <meta name="description" content="${esc(desc)}">
 ${robots ? `<meta name="robots" content="${robots}">\n` : ''}<link rel="canonical" href="${url}">
 <link rel="icon" type="image/png" href="/images/logo.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${ogType || 'website'}">
 <meta property="og:site_name" content="Studio Akaar">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
