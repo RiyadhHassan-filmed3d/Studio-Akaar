@@ -101,7 +101,7 @@ const PAGES = [
       whatsapp: '8801790568894',
       whatsapp_message: "Hi Studio Akaar, I'd like to talk about a project.",
       address: 'Dhaka, Bangladesh · Serving USA, UK & Australia',
-      booking_link: 'https://calendar.app.google/FAxgQcYUCpT7H9wu6',
+      booking_link: 'https://calendar.app.google/26uGbNQBoGQJzwX37',
       facebook: 'https://www.facebook.com/AkaarStudio',
       instagram: 'https://www.instagram.com/studioakaar',
       linkedin: 'https://www.linkedin.com/company/studio-akaar',
@@ -135,7 +135,7 @@ const PAGES = [
       <div class="navRight">
         <div id="google_translate_element" class="langWrap" aria-label="Translate page"></div>
         <button id="themeBtn" class="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Toggle theme">${isDarkNow() ? sunSvg : moonSvg}</button>
-        <a href="${SA.cfg.booking_link}" target="_blank" rel="noopener" class="navCta">Book a Call ↗</a>
+        <a href="${SA.cfg.booking_link}" data-href="{booking_link}" target="_blank" rel="noopener" class="navCta">Book a Call ↗</a>
         <button id="mb" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
       </div>`;
 
