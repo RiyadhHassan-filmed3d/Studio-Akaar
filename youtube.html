@@ -99,69 +99,46 @@
 
 <script src="/site.js"></script>
 <script>
-const YT_API_KEY = 'AIzaSyBEs0Z8uJBPIkvDf5TXh9OF1L968UJwwCw';
-const YT_CHANNEL_ID = 'UCZ_WILDGewUrBMpKwfVME-w';
-
-async function loadChannelStats(){
-  if(!YT_API_KEY)return;
-  try{
-    const res=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics&id=${YT_CHANNEL_ID}&key=${YT_API_KEY}`);
-    const data=await res.json();
-    const stats=data.items&&data.items[0]&&data.items[0].statistics;
-    if(!stats)return;
-    const fmt=n=>Number(n).toLocaleString();
-    const el=document.getElementById('channelStats');
-    el.innerHTML=`
-      <div><strong>${fmt(stats.subscriberCount)}</strong><span>Subscribers</span></div>
-      <div><strong>${fmt(stats.videoCount)}</strong><span>Videos</span></div>
-      <div><strong>${fmt(stats.viewCount)}</strong><span>Total views</span></div>
-    `;
-    el.classList.remove('hidden');
-  }catch(err){console.error('Channel stats error:',err);}
-}
-
-async function loadPlaylists(){
+async function loadYouTube(){
   const grid=document.getElementById('playlistGrid');
   const note=document.getElementById('playlistsNote');
-  if(!YT_API_KEY){
-    grid.innerHTML='<p class="playlistsEmpty">Browse our walkthrough films below or <a href="https://www.youtube.com/@riyadhfilmed3d" target="_blank" rel="noopener" style="text-decoration:underline">watch on YouTube directly ↗</a>.</p>';
-    return;
-  }
   try{
-    let items=[],pageToken='';
-    do{
-      const res=await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&channelId=${YT_CHANNEL_ID}&maxResults=50&pageToken=${pageToken}&key=${YT_API_KEY}`);
-      if(!res.ok)throw new Error('playlists fetch failed');
-      const data=await res.json();
-      items=items.concat(data.items||[]);
-      pageToken=data.nextPageToken||'';
-    }while(pageToken);
-
+    const res=await fetch('/api/youtube');
+    if(!res.ok)throw new Error('youtube proxy failed');
+    const data=await res.json();
+    if(data.stats){
+      const fmt=n=>Number(n).toLocaleString();
+      const el=document.getElementById('channelStats');
+      el.innerHTML=`
+        <div><strong>${fmt(data.stats.subscriberCount)}</strong><span>Subscribers</span></div>
+        <div><strong>${fmt(data.stats.videoCount)}</strong><span>Videos</span></div>
+        <div><strong>${fmt(data.stats.viewCount)}</strong><span>Total views</span></div>`;
+      el.classList.remove('hidden');
+    }
+    const items=data.playlists||[];
     if(!items.length){
-      grid.innerHTML='<p class="playlistsEmpty">No public playlists found on the channel yet — watch our latest uploads below.</p>';
+      grid.innerHTML='<p class="playlistsEmpty">Browse our walkthrough films below or <a href="https://www.youtube.com/@riyadhfilmed3d" target="_blank" rel="noopener" style="text-decoration:underline">watch on YouTube directly ↗</a>.</p>';
       return;
     }
-
     note.textContent=`${items.length} playlist${items.length===1?'':'s'} — click any to watch inline.`;
-    grid.innerHTML=items.map(p=>{
-      const thumb=p.snippet.thumbnails.high||p.snippet.thumbnails.medium||p.snippet.thumbnails.default;
-      const count=p.contentDetails.itemCount||0;
-      const title=(p.snippet.title||'').replace(/"/g,'&quot;');
-      return `
-        <div class="playlistCard" tabindex="0" role="button" aria-label="Play ${title}"
-             onclick="openPlaylist('${p.id}','${title}',${count})"
-             onkeydown="if(event.key==='Enter')openPlaylist('${p.id}','${title}',${count})">
-          <div class="playlistThumb">
-            <img src="${thumb.url}" alt="${title} — Studio Akaar playlist thumbnail" loading="lazy">
-            <span class="playlistCount">▶ ${count} video${count===1?'':'s'}</span>
-            <div class="playlistPlay"><span>▶</span></div>
-          </div>
-          <div class="playlistInfo">
-            <h3>${p.snippet.title}</h3>
-            <p>Playlist</p>
-          </div>
-        </div>`;
-    }).join('');
+    grid.innerHTML=items.map((p,idx)=>`
+      <div class="playlistCard" tabindex="0" role="button" aria-label="Play ${esc(p.title)}" data-idx="${idx}">
+        <div class="playlistThumb">
+          <img src="${esc(p.thumb)}" alt="${esc(p.title)} — Studio Akaar playlist thumbnail" loading="lazy">
+          <span class="playlistCount">▶ ${Number(p.count)} video${Number(p.count)===1?'':'s'}</span>
+          <div class="playlistPlay"><span>▶</span></div>
+        </div>
+        <div class="playlistInfo">
+          <h3>${esc(p.title)}</h3>
+          <p>Playlist</p>
+        </div>
+      </div>`).join('');
+    grid.querySelectorAll('.playlistCard').forEach(card=>{
+      const p=items[Number(card.dataset.idx)];
+      const run=()=>openPlaylist(p.id,p.title,Number(p.count));
+      card.addEventListener('click',run);
+      card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run();}});
+    });
   }catch(err){
     grid.innerHTML='<p class="playlistsEmpty">Couldn\'t load playlists right now — watch our latest uploads below or <a href="https://www.youtube.com/@riyadhfilmed3d" target="_blank" rel="noopener" style="text-decoration:underline">visit our YouTube channel ↗</a>.</p>';
     console.error('Playlist load error:',err);
@@ -169,7 +146,8 @@ async function loadPlaylists(){
 }
 
 function openPlaylist(id,title,count){
-  document.getElementById('plModalRatio').innerHTML=`<iframe src="https://www.youtube.com/embed/videoseries?list=${id}" title="${title}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  const safeId=String(id||'').replace(/[^a-zA-Z0-9_-]/g,'');
+  document.getElementById('plModalRatio').innerHTML=`<iframe src="https://www.youtube.com/embed/videoseries?list=${safeId}" title="${esc(title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   document.getElementById('plModalTitle').textContent=title;
   document.getElementById('plModalCount').textContent=count+' video'+(count===1?'':'s')+' in this playlist';
   document.getElementById('plModal').classList.add('open');
@@ -184,8 +162,7 @@ document.addEventListener('keydown',e=>{
   if(document.getElementById('plModal').classList.contains('open')&&e.key==='Escape')closePlaylist();
 });
 
-loadChannelStats();
-loadPlaylists();
+loadYouTube();
 </script>
 </body>
 </html>

@@ -101,7 +101,7 @@ const PAGES = [
       whatsapp: '8801790568894',
       whatsapp_message: "Hi Studio Akaar, I'd like to talk about a project.",
       address: 'Dhaka, Bangladesh · Serving USA, UK & Australia',
-      booking_link: 'https://calendar.app.google/26uGbNQBoGQJzwX37',
+      booking_link: 'https://calendar.app.google/c7LueMbMXBQx4KAZ8',
       facebook: 'https://www.facebook.com/AkaarStudio',
       instagram: 'https://www.instagram.com/studioakaar',
       linkedin: 'https://www.linkedin.com/company/studio-akaar',
