@@ -129,6 +129,8 @@ html.skip #loader,
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--dark);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #nav .brand img {
@@ -140,14 +142,17 @@ html.skip #loader,
 #nav .navLinks {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 24px;
   font-size: 0.84rem;
   color: var(--muted);
+  flex-wrap: nowrap;
 }
 
 #nav .navLinks a {
   position: relative;
   padding: 4px 0;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.2s ease;
 }
 
@@ -167,14 +172,15 @@ html.skip #loader,
 }
 
 #nav .navLinks a.globalPill {
-  color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 #nav .navRight {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 #nav .navCta {
@@ -188,6 +194,8 @@ html.skip #loader,
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.2s ease;
 }
 
@@ -215,6 +223,18 @@ html.skip #loader,
   height: 1.5px;
   background: var(--dark);
   transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+#mb[aria-expanded="true"] i:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+#mb[aria-expanded="true"] i:nth-child(2) {
+  opacity: 0;
+}
+
+#mb[aria-expanded="true"] i:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
 }
 
 /* Mobile Drawer */
@@ -253,6 +273,29 @@ html.skip #loader,
 
 #drawer a.on {
   color: var(--accent);
+}
+
+#drawer a.drawerCta {
+  margin-top: 18px;
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 13px 22px;
+  border-bottom: none;
+  border-radius: 999px;
+  background: var(--dark);
+  color: #fff;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s ease;
+}
+
+#drawer a.drawerCta:hover {
+  background: var(--accent);
+  color: #fff;
 }
 
 /* ── TYPOGRAPHY & COMMON ELEMENTS ── */
@@ -622,6 +665,14 @@ h1, h2, h3, h4 {
   gap: 26px;
 }
 
+.hl.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hl.cols-1 {
+  grid-template-columns: minmax(0, 560px);
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -696,7 +747,8 @@ h1, h2, h3, h4 {
 .card .d {
   font-size: 0.88rem;
   color: var(--muted);
-  padding: 0 20px 22px;
+  padding: 0 20px;
+  margin-bottom: 22px;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -1188,13 +1240,45 @@ h1, h2, h3, h4 {
 .radioGrid label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--bg);
   cursor: pointer;
   margin: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.radioGrid label:hover,
+.radioGrid label:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.radioGrid input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  background: transparent !important;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.radioGrid input[type="radio"]:checked {
+  border-color: var(--accent);
+}
+
+.radioGrid input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .radioGrid label.wide {
@@ -1494,7 +1578,21 @@ h1, h2, h3, h4 {
 }
 
 /* ── RESPONSIVE ── */
-@media (max-width: 980px) {
+@media (max-width: 1260px) {
+  #nav {
+    gap: 14px;
+  }
+  #nav .navLinks {
+    gap: 16px;
+    font-size: 0.8rem;
+  }
+  #nav .navCta {
+    padding: 8px 14px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 1080px) {
   #nav .navLinks,
   #nav .navCta {
     display: none;
@@ -1503,7 +1601,9 @@ h1, h2, h3, h4 {
   #mb {
     display: flex;
   }
+}
 
+@media (max-width: 980px) {
   .intro,
   .services,
   .cGrid,
@@ -1514,6 +1614,8 @@ h1, h2, h3, h4 {
   }
 
   .hl,
+  .hl.cols-2,
+  .hl.cols-1,
   .catRow,
   .svcDetail .sd,
   .gGrid3,
@@ -1571,6 +1673,8 @@ h1, h2, h3, h4 {
 }
 
 .langWrap .goog-te-gadget {
+  display: inline-flex;
+  align-items: center;
   font-size: 0 !important;
   line-height: 1 !important;
   color: transparent !important;
@@ -1583,8 +1687,8 @@ h1, h2, h3, h4 {
 
 .langWrap select.goog-te-combo {
   height: 36px;
-  max-width: 118px;
-  padding: 0 10px;
+  max-width: 126px;
+  padding: 0 12px !important;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -1592,6 +1696,8 @@ h1, h2, h3, h4 {
   font-family: var(--sans);
   font-size: 0.76rem;
   font-weight: 500;
+  line-height: normal !important;
+  vertical-align: middle !important;
   cursor: pointer;
   outline: none;
   margin: 0 !important;
@@ -1670,6 +1776,7 @@ body {
 
 /* ── DARK-FIRST THEME (AUTO DEVICE DEFAULT, FALLS BACK TO DARK IF UNDETERMINED) ── */
 :root:not([data-theme="light"]) {
+  color-scheme: dark;
   --bg: #111110;
   --bg-soft: #1a1917;
   --surface: #1d1c1a;
@@ -1698,6 +1805,8 @@ body {
 }
 
 :root:not([data-theme="light"]) #nav .navCta,
+:root:not([data-theme="light"]) #drawer a.drawerCta,
+:root:not([data-theme="light"]) .send,
 :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost) {
   background: var(--ink);
   color: #141413;
@@ -1705,10 +1814,25 @@ body {
 }
 
 :root:not([data-theme="light"]) #nav .navCta:hover,
+:root:not([data-theme="light"]) #drawer a.drawerCta:hover,
+:root:not([data-theme="light"]) .send:hover,
 :root:not([data-theme="light"]) .btn:not(.light):not(.outline):not(.ghost):hover {
   background: var(--accent);
   border-color: var(--accent);
   color: #141413;
+}
+
+:root:not([data-theme="light"]) .filters button.active {
+  background: var(--ink);
+  color: #141413;
+  border-color: var(--ink);
+  font-weight: 600;
+}
+
+:root:not([data-theme="light"]) .filters button:not(.active):hover {
+  background: var(--bg-soft);
+  color: var(--ink);
+  border-color: var(--accent);
 }
 
 :root:not([data-theme="light"]) #mb i {
@@ -1734,6 +1858,7 @@ body {
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
+    color-scheme: light;
     --bg: #f8f6f2;
     --bg-soft: #f0ece4;
     --surface: #ffffff;
@@ -1758,10 +1883,23 @@ body {
     filter: invert(1);
   }
   :root:not([data-theme="dark"]) #nav .navCta,
+  :root:not([data-theme="dark"]) #drawer a.drawerCta,
+  :root:not([data-theme="dark"]) .send,
   :root:not([data-theme="dark"]) .btn:not(.light):not(.outline):not(.ghost) {
     background: var(--dark);
     color: #fff;
     border-color: var(--dark);
+  }
+  :root:not([data-theme="dark"]) .filters button.active {
+    background: var(--dark);
+    color: #fff;
+    border-color: var(--dark);
+    font-weight: 600;
+  }
+  :root:not([data-theme="dark"]) .filters button:not(.active):hover {
+    background: var(--bg-soft);
+    color: var(--dark);
+    border-color: var(--accent);
   }
   :root:not([data-theme="dark"]) #mb i {
     background: var(--dark);

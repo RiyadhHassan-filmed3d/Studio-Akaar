@@ -79,17 +79,16 @@ loadProjects().then(w=>{
 
 function setFilter(f){active=f;render()}
 function render(){
-  document.getElementById('filters').innerHTML=filters.map(f=>`<button class="${f===active?'active':''}" onclick="setFilter(this.textContent)">${f}</button>`).join('');
+  document.getElementById('filters').innerHTML=filters.map(f=>`<button type="button" class="${f===active?'active':''}" aria-pressed="${f===active?'true':'false'}" onclick="setFilter(this.textContent)">${esc(f)}</button>`).join('');
   const cats=active==='All'?filters.slice(1):[active];
   document.getElementById('grid').innerHTML=cats.map(cat=>{
     const items=work.filter(p=>p.category===cat);
     if(!items.length)return'';
-    return`<div class="catGroup"><div class="catHead reveal"><h3>${cat}</h3><span>${items.length} project${items.length>1?'s':''}</span></div>
-    <div class="catRow">${items.map(p=>`<a class="card reveal" href="/projects/${esc(p.slug)}" aria-label="View ${esc(p.title)}" onclick="if(!(event.metaKey||event.ctrlKey||event.shiftKey)){event.preventDefault();openProject('${p.num}')}">
-      <div class="ph"><img src="${p.images[0]}" alt="${esc(p.title)} — ${cat.toLowerCase()} by Studio Akaar, Dhaka, Bangladesh" loading="lazy">${p.images.length>1?`<span class="cnt">+${p.images.length-1}</span>`:''}</div>
-      <span class="label tag">${cat}</span><h3>${esc(p.title)}</h3></a>`).join('')}</div></div>`;
+    return`<div class="catGroup"><div class="catHead"><h3>${esc(cat)}</h3><span>${items.length} project${items.length>1?'s':''}</span></div>
+    <div class="catRow">${items.map(p=>`<a class="card" href="/projects/${esc(p.slug)}" aria-label="View ${esc(p.title)}" onclick="if(!(event.metaKey||event.ctrlKey||event.shiftKey)){event.preventDefault();openProject('${p.num}')}">
+      <div class="ph"><img src="${p.images[0]}" alt="${esc(p.title)} — ${esc(cat).toLowerCase()} by Studio Akaar, Dhaka, Bangladesh" loading="lazy">${p.images.length>1?`<span class="cnt">+${p.images.length-1}</span>`:''}</div>
+      <span class="label tag">${esc(cat)}</span><h3>${esc(p.title)}</h3></a>`).join('')}</div></div>`;
   }).join('');
-  observeReveals();
   setupRowAutoSwipe();
 }
 

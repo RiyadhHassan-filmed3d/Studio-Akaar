@@ -123,9 +123,10 @@
 
 <script src="/site.js"></script>
 <script>
-function heroSlides(work){
+function heroSlides(work, excludeSlugs){
   const hero=document.getElementById('top'),base=hero.querySelector(':scope>img'),ov=hero.querySelector('.heroOverlay');
-  const picks=work.slice(1,5);
+  const pool=work.filter(p=>!excludeSlugs||!excludeSlugs.has(p.slug));
+  const picks=(pool.length?pool:work.slice(1)).slice(0,4);
   if(!base||!picks.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   base.classList.add('hs','on');
   const S=[base];
@@ -140,7 +141,9 @@ function heroSlides(work){
 }
 
 loadProjects().then(work=>{
-  heroSlides(work);
+  const feat=work.filter(p=>p.featured).slice(0,3);
+  const list=[...feat,...work.slice(0,6).filter(p=>!feat.includes(p))].slice(0,3);
+  heroSlides(work, new Set(list.map(p=>p.slug)));
   const box=document.getElementById('heroCount'),num=document.getElementById('cntNum');
   const n=work.length,types=new Set(work.map(p=>p.category)).size;
   document.getElementById('cntLabel').textContent='Projects · '+types+' typologies';
@@ -148,8 +151,6 @@ loadProjects().then(work=>{
   let v=0;const step=Math.max(1,Math.ceil(n/30));
   const tick=setInterval(()=>{v=Math.min(n,v+step);num.textContent=v;if(v>=n)clearInterval(tick)},35);
 
-  const feat=work.filter(p=>p.featured).slice(0,3);
-  const list=[...feat,...work.slice(0,6).filter(p=>!feat.includes(p))].slice(0,3);
   document.getElementById('hl').innerHTML=list.map(p=>`
     <a class="card reveal" href="/projects/${p.slug}">
       <div class="ph"><img src="${p.images[0]}" alt="${esc(p.title)} — ${esc(p.category)} by Studio Akaar" loading="lazy"></div>
@@ -165,7 +166,10 @@ loadProjects().then(work=>{
 
 fetch('/api/blog?json=1&n=3').then(r=>r.ok?r.json():Promise.reject()).then(list=>{
   if(!list.length)return;
-  document.getElementById('blogHl').innerHTML=list.map(p=>`
+  const blogHl=document.getElementById('blogHl');
+  blogHl.classList.toggle('cols-2', list.length===2);
+  blogHl.classList.toggle('cols-1', list.length===1);
+  blogHl.innerHTML=list.map(p=>`
     <a class="card bcard reveal" href="/blog/${esc(p.slug)}">
       <div class="ph">${p.cover?`<img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy">`:`<div class="ini">${esc(p.title.charAt(0))}</div>`}</div>
       <span class="label tag">${esc(p.category)}</span>

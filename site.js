@@ -141,8 +141,25 @@ const PAGES = [
 
     // Load Google Translate widget cleanly (100+ languages)
     window.googleTranslateElementInit = function () {
-      if (window.google && google.translate && document.getElementById('google_translate_element')) {
+      const host = document.getElementById('google_translate_element');
+      if (window.google && google.translate && host) {
         new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+        const normalizeLangLabel = () => {
+          const sel = host.querySelector('select.goog-te-combo');
+          const first = sel && sel.options && sel.options[0];
+          if (first && first.value === '') {
+            first.textContent = 'Language';
+            return true;
+          }
+          return false;
+        };
+        if (!normalizeLangLabel()) {
+          const mo = new MutationObserver(() => {
+            if (normalizeLangLabel()) mo.disconnect();
+          });
+          mo.observe(host, { childList: true, subtree: true });
+          setTimeout(() => { normalizeLangLabel(); mo.disconnect(); }, 4000);
+        }
       }
     };
     if (!document.getElementById('sa-gtrans')) {
@@ -157,6 +174,7 @@ const PAGES = [
   const dr = document.createElement('nav');
   dr.id = 'drawer';
   dr.innerHTML = PAGES.map((p) => `<a href="${p[1]}" class="${p[1] === path ? 'on' : ''}">${p[0]}</a>`).join('') +
+    `<a href="${SA.cfg.booking_link}" data-href="{booking_link}" target="_blank" rel="noopener" class="drawerCta">Book a Call ↗</a>` +
     `<div class="drawerTools">
       <div class="drawerRow">
         <span class="label">Appearance</span>
@@ -173,7 +191,7 @@ const PAGES = [
   const syncThemeBtn = () => {
     if (!tb) return;
     const dark = isDarkNow();
-    const inDrawer = window.innerWidth <= 860;
+    const inDrawer = window.innerWidth <= 1080;
     tb.innerHTML = inDrawer ? `${dark ? sunSvg : moonSvg}<span>${dark ? 'Light Mode' : 'Dark Mode'}</span>` : (dark ? sunSvg : moonSvg);
   };
   if (tb) {
@@ -186,7 +204,7 @@ const PAGES = [
   }
   if (mqLight.addEventListener) mqLight.addEventListener('change', () => { if (!root.dataset.theme) syncThemeBtn(); });
 
-  // Move Theme + Language controls into the navigation drawer on mobile for an ultra-clean top bar
+  // Move Theme + Language controls into the navigation drawer on mobile/tablet for an ultra-clean top bar
   const placeNavTools = () => {
     const langEl = document.getElementById('google_translate_element');
     const langSlot = document.getElementById('drawerLangSlot');
@@ -194,7 +212,7 @@ const PAGES = [
     const navRight = document.querySelector('#nav .navRight');
     const cta = navRight && navRight.querySelector('.navCta');
     if (!navRight) return;
-    if (window.innerWidth <= 860) {
+    if (window.innerWidth <= 1080) {
       if (langEl && langSlot && langEl.parentElement !== langSlot) langSlot.appendChild(langEl);
       if (tb && themeSlot && tb.parentElement !== themeSlot) themeSlot.appendChild(tb);
     } else {
