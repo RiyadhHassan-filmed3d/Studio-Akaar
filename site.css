@@ -877,12 +877,49 @@ h1, h2, h3, h4 {
   align-items: center;
 }
 
+.greet.greetSolo {
+  grid-template-columns: 1fr;
+}
+
+.greet.greetSolo > div {
+  max-width: 780px;
+}
+
+.founderIntro {
+  grid-template-columns: 1fr auto;
+}
+
 .founderPic {
   width: 240px;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--bg-soft);
+}
+
+.founderPic.founderSmall {
+  width: 210px;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 36px rgba(20, 20, 19, 0.1);
+}
+
+.videoWrap {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.videoWrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .founderPic img {
